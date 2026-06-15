@@ -1,0 +1,242 @@
+{
+  "info": {
+    "_postman_id": "wallet-management-system-v1",
+    "name": "Wallet Management System API",
+    "description": "Complete Postman collection for the Wallet Management System REST API.\n\nBase URL: http://localhost:3000/api/v1\n\nSet the `baseUrl` collection variable to match your environment.\nAfter creating a user, set `userId`. After creating a wallet, set `walletId`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1", "type": "string" },
+    { "key": "userId", "value": "", "type": "string" },
+    { "key": "walletId", "value": "", "type": "string" },
+    { "key": "fromWalletId", "value": "", "type": "string" },
+    { "key": "toWalletId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "http://localhost:3000/health", "protocol": "http", "host": ["localhost"], "port": "3000", "path": ["health"] },
+            "description": "Check if the server is running."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Create User",
+          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (json.data && json.data.id) { pm.collectionVariables.set('userId', json.data.id); }"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane@example.com\"\n}" },
+            "description": "POST /users — Creates a new user. Auto-sets userId variable."
+          }
+        },
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] },
+            "description": "GET /users — Retrieves all users."
+          }
+        },
+        {
+          "name": "Get User By ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["users", "{{userId}}"] },
+            "description": "GET /users/:id — Retrieves a user by ID."
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PATCH",
+            "url": { "raw": "{{baseUrl}}/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["users", "{{userId}}"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Jane Updated\"\n}" },
+            "description": "PATCH /users/:id — Updates user name or email."
+          }
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["users", "{{userId}}"] },
+            "description": "DELETE /users/:id — Deletes user (cascades to wallets/transactions)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wallets",
+      "item": [
+        {
+          "name": "Create Wallet",
+          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (json.data && json.data.id) { pm.collectionVariables.set('walletId', json.data.id); }"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/wallets", "host": ["{{baseUrl}}"], "path": ["wallets"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"userId\": \"{{userId}}\"\n}" },
+            "description": "POST /wallets — Creates a wallet for a user. Auto-sets walletId variable."
+          }
+        },
+        {
+          "name": "Get All Wallets",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/wallets", "host": ["{{baseUrl}}"], "path": ["wallets"] },
+            "description": "GET /wallets — Lists all wallets."
+          }
+        },
+        {
+          "name": "Get Wallet By ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/wallets/{{walletId}}", "host": ["{{baseUrl}}"], "path": ["wallets", "{{walletId}}"] },
+            "description": "GET /wallets/:id — Retrieves a wallet by ID."
+          }
+        },
+        {
+          "name": "Update Wallet (Deactivate)",
+          "request": {
+            "method": "PATCH",
+            "url": { "raw": "{{baseUrl}}/wallets/{{walletId}}", "host": ["{{baseUrl}}"], "path": ["wallets", "{{walletId}}"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"INACTIVE\"\n}" },
+            "description": "PATCH /wallets/:id — Updates wallet status."
+          }
+        },
+        {
+          "name": "Delete Wallet",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/wallets/{{walletId}}", "host": ["{{baseUrl}}"], "path": ["wallets", "{{walletId}}"] },
+            "description": "DELETE /wallets/:id — Deletes a wallet."
+          }
+        },
+        {
+          "name": "Deposit",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/wallets/{{walletId}}/deposit", "host": ["{{baseUrl}}"], "path": ["wallets", "{{walletId}}", "deposit"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 500,\n  \"description\": \"Test deposit\"\n}" },
+            "description": "POST /wallets/:walletId/deposit — Deposits funds into a wallet."
+          }
+        },
+        {
+          "name": "Withdraw",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/wallets/{{walletId}}/withdraw", "host": ["{{baseUrl}}"], "path": ["wallets", "{{walletId}}", "withdraw"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 100,\n  \"description\": \"Test withdrawal\"\n}" },
+            "description": "POST /wallets/:walletId/withdraw — Withdraws funds from a wallet."
+          }
+        },
+        {
+          "name": "Transfer (Between Wallets)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/wallets/transfer", "host": ["{{baseUrl}}"], "path": ["wallets", "transfer"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fromWalletId\": \"{{fromWalletId}}\",\n  \"toWalletId\": \"{{toWalletId}}\",\n  \"amount\": 1000,\n  \"description\": \"Test transfer\"\n}" },
+            "description": "POST /wallets/transfer — Atomically transfers funds between two wallets."
+          }
+        },
+        {
+          "name": "Get Wallet Transactions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/wallets/{{walletId}}/transactions?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["wallets", "{{walletId}}", "transactions"],
+              "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "10" }]
+            },
+            "description": "GET /wallets/:walletId/transactions — Paginated transaction history for a wallet."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Get All Transactions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/transactions?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["transactions"],
+              "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "10" }]
+            },
+            "description": "GET /transactions — Paginated list of all transactions across all wallets."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Cases",
+      "item": [
+        {
+          "name": "Create User — Duplicate Email (409)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Duplicate\",\n  \"email\": \"alice@example.com\"\n}" },
+            "description": "Should return 409 Conflict."
+          }
+        },
+        {
+          "name": "Get Non-Existent User (404)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/users/00000000-0000-0000-0000-000000000000", "host": ["{{baseUrl}}"], "path": ["users", "00000000-0000-0000-0000-000000000000"] },
+            "description": "Should return 404 Not Found."
+          }
+        },
+        {
+          "name": "Withdraw — Insufficient Balance (400)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/wallets/{{walletId}}/withdraw", "host": ["{{baseUrl}}"], "path": ["wallets", "{{walletId}}", "withdraw"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 999999999\n}" },
+            "description": "Should return 400 Bad Request — insufficient balance."
+          }
+        },
+        {
+          "name": "Transfer — Same Wallet (422)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/wallets/transfer", "host": ["{{baseUrl}}"], "path": ["wallets", "transfer"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fromWalletId\": \"{{walletId}}\",\n  \"toWalletId\": \"{{walletId}}\",\n  \"amount\": 100\n}" },
+            "description": "Should return 422 Validation Error — cannot transfer to the same wallet."
+          }
+        },
+        {
+          "name": "Invalid Route (404)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/unknown-route", "host": ["{{baseUrl}}"], "path": ["unknown-route"] },
+            "description": "Should return 404 Not Found."
+          }
+        }
+      ]
+    }
+  ]
+}
